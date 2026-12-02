@@ -17,6 +17,15 @@
   padding: var(--gap-48);
 }
 
+/* Filtrer og mærker til venstre, Sortér til højre (samme som i eventgeneratoren) */
+.vaerktoejer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gap-24);
+}
+
 /* Centrerer "ingen resultater"-boksen */
 .ingenResultater {
   display: flex;

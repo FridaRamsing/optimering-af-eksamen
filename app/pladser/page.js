@@ -26,7 +26,7 @@ function kortDato(starts_at) {
 
 /* ==============================
    INDHOLDET – læser URL'en og henter data, derfor inde i <Suspense>
-   URL'en kommer fra datovælgeren på eventsiden, fx:
+   URL'en kommer fra datovælgeren på eventsiden og sendes videre gennem køen, fx:
    /pladser?event=8&dato=1
    - event: id i tabellen "event"
    - dato:  id i tabellen "event_dato" (den dato, man har valgt)

@@ -1,28 +1,30 @@
 "use client"; // onChange og useRouter kræver browseren
 
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import { lavUrl } from "@/lib/filterUrl";
+import { SORTERINGER } from "@/lib/eventFiltre";
+import Dropdown from "./Dropdown";
 import styles from "./SorterVaelger.module.css";
 
+// Bruges på både kategorisiderne og i eventgeneratoren
 export default function SorterVaelger({ sti, filtre }) {
   const router = useRouter();
 
   // Behold alle andre valg i URL'en, og skift kun "sort"
-  function skift(e) {
-    router.push(lavUrl(sti, { ...filtre, sort: e.target.value }), { scroll: false });
+  function skift(sort) {
+    router.push(lavUrl(sti, { ...filtre, sort }), { scroll: false });
   }
 
   return (
     <div className={styles.boks}>
-      <label htmlFor="sorter" className={styles.skjult}>Sortér efter</label>
-      <select id="sorter" className={styles.select} value={filtre.sort ?? ""} onChange={skift}>
-        <option value="">Sortér efter</option>
-        <option value="dato">Dato – snarest først</option>
-        <option value="pris-lav">Pris – lav til høj</option>
-        <option value="pris-hoej">Pris – høj til lav</option>
-      </select>
-      <Image src="/assets/icons/pil-ned.svg" alt="" width={24} height={24} className={styles.pil} />
+      <Dropdown
+        label="Sortér efter"
+        pladsholder="Sortér efter"
+        muligheder={SORTERINGER}
+        vaerdi={filtre.sort ?? null}
+        onChange={skift}
+        svaevende
+      />
     </div>
   );
 }

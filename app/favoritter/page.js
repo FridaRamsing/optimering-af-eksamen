@@ -8,6 +8,8 @@ import styles from "./page.module.css";
 // Header og Footer kommer automatisk fra app/layout.js.
 // Layoutet er det samme som "Mine billetter", så profilsiderne hænger sammen.
 
+export const metadata = { title: "Mine favoritter" };
+
 export default function FavoritterPage() {
   return (
     <main className={styles.baggrund}>

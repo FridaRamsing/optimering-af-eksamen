@@ -3,7 +3,7 @@
 // Komponenten kører på klientsiden, fordi den bruger React-state og reagerer på brugerens klik, tastetryk og musebevægelser.
 
 // useState bruges til at gemme og opdatere værdier, når brugeren søger.
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 // Supabase bruges til at hente søgeresultater fra databasen.
 import { supabase } from "@/lib/supabase"; 
@@ -25,6 +25,14 @@ export default function Soegning() {
   const [eventResultater, setEventResultater] = useState([]); // Gemmer de events, som bliver fundet.
   const [spillesteder, setSpillesteder] = useState([]); // Gemmer de spillesteder, der matcher søgningen.
   const [valgtSoegeforslag, setValgtSoegeforslag] = useState(""); // Holder styr på, hvilket populært søgeforslag der er valgt.
+
+  const knapRef = useRef(null); // Giver adgang til søgeknappen, så den kan få fokus igen.
+
+  // Lukker panelet og sender fokus tilbage til søgeknappen, så tastaturbrugere ikke mister deres plads.
+  function luk() {
+    setAaben(false);
+    knapRef.current?.focus();
+  }
 
   // Henter kunstnere fra databasen ud fra den tekst, brugeren har skrevet.
   async function hentKunstnere(tekst) {
@@ -84,7 +92,6 @@ export default function Soegning() {
       return;
     }
 
-    console.table(data);
     setEventResultater(data ?? []);
   }
 
@@ -126,8 +133,17 @@ export default function Soegning() {
       className={styles.searchItem}
       onMouseEnter={() => setAaben(true)}
       onMouseLeave={() => setAaben(false)}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && aaben) luk();
+      }}
+      // Lukker panelet, når man tabber videre til noget uden for søgningen.
+      onBlur={(event) => {
+        const naeste = event.relatedTarget; // Det element, der får fokus nu
+        if (naeste && !event.currentTarget.contains(naeste)) setAaben(false);
+      }}
     >
       <button
+        ref={knapRef}
         type="button"
         className={styles.iconLink}
         aria-label="Åbn søgning"
@@ -139,7 +155,8 @@ export default function Soegning() {
 
       {aaben && (
         <div className={styles.searchPanel}>
-          <h2 className={styles.searchHeading}>
+          {/* aria-live: skærmlæsere læser antallet op, når det ændrer sig */}
+          <h2 className={styles.searchHeading} aria-live="polite">
             {soegeord.trim().length >= 2
               ? `Søgeresultater for “${soegeord}” · ${
                   kunstnere.length +
@@ -152,6 +169,7 @@ export default function Soegning() {
           <div className={styles.searchFieldRow}>
             <div className={styles.searchField}>
               <input
+                aria-label="Søg efter kunstnere, events og spillesteder"
                 value={soegeord}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
@@ -182,7 +200,7 @@ export default function Soegning() {
                 ×
               </button>
             </div>
-            <button type="button" onClick={() => setAaben(false)}>
+            <button type="button" onClick={luk}>
               Luk
             </button>
           </div>
@@ -194,7 +212,7 @@ export default function Soegning() {
               </h2>
               <ul>
                 {kunstnere.map((kunstner) => (
-                  <li className={styles.artistCard} key={kunstner}>
+                  <li className={styles.artistCard} key={kunstner.kunstner}>
                     {kunstner.detalje_image_url ? (
                       <Image
                         src={kunstner.detalje_image_url}
@@ -299,6 +317,7 @@ export default function Soegning() {
                   }
                   key={titel}
                   type="button"
+                  aria-pressed={valgtSoegeforslag === titel}
                   onClick={() => {
                     setSoegeord(titel);
                     hentKunstnere(titel);

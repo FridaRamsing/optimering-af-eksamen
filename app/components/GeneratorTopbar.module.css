@@ -76,7 +76,7 @@
 }
 
 .segmentKnap:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -88,10 +88,10 @@
   font-weight: var(--fx-semibold);
 }
 
-/* Den lille bar ligger fast i toppen af skærmen, når man scroller */
+/* Den lille bar ligger fast lige under headeren, når man scroller */
 .lille {
   position: fixed;
-  top: 0;
+  top: var(--header-hoejde);
   right: 0;
   left: 0;
   z-index: 30; /* Over kortene og filterpanelet */

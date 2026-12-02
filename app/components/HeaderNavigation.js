@@ -33,7 +33,7 @@ export default function HeaderNavigation() {
 
   return (
     // Navigationen får styling fra Header.module.css.
-    <nav className={styles.navigation}>
+    <nav className={styles.navigation} aria-label="Hovedmenu">
       {/* Gennemgår alle kategorier og opretter
           et navigationselement for hver kategori. */}
       {categories.map(({ label, href, Dropdown }) => (

@@ -14,6 +14,13 @@ export async function generateStaticParams() {
   return data.map((event) => ({ id: String(event.id) }));
 }
 
+// Sidens titel er eventets navn. Kan det ikke hentes, står der bare "Event"
+export async function generateMetadata({ params }) {
+  const { id } = await params;
+  const { data } = await supabase.from("event").select("titel").eq("id", id).maybeSingle();
+  return { title: data?.titel ?? "Event" };
+}
+
 export default function EventPage() {
   return (
     <main>

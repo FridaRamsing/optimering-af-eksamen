@@ -70,7 +70,7 @@
 
 /* Ikke nået endnu: grå */
 .kommende .cirkel {
-  background: var(--color-muted);
+  background: var(--color-border); /* Mørkere grå, så det hvide tal kan læses */
   color: var(--color-text);
 }
 
@@ -81,13 +81,17 @@
   font-variant-numeric: tabular-nums; /* tallene hopper ikke, når de skifter */
 }
 
-/* Mobil: skjul teksterne, så kun cirklerne og timeren er tilbage */
+/* Mobil: skjul teksterne visuelt (skærmlæsere kan stadig læse dem), så kun cirklerne og timeren er tilbage */
 @media (max-width: 800px) {
   .bar {
     padding: 0 var(--gap-16);
   }
   .navn {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .streg {
     width: 40px; /* 135px er for bredt til en telefon */

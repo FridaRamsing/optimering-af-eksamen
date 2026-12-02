@@ -28,7 +28,8 @@ export default function Trinlinje({ aktivtTrin }) {
   const rest = String(sekunder % 60).padStart(2, "0"); // resten; "9" bliver til "09"
 
   return (
-    <div className={styles.bar}>
+    // <section> med aria-label bliver et område, som skærmlæsere kan hoppe til
+    <section className={styles.bar} aria-label="Trin i købet">
       {/* <ol> = nummereret liste, fordi trinnene kommer i en bestemt rækkefølge */}
       <ol className={styles.trin}>
         {trin.map((navn, i) => {
@@ -39,12 +40,17 @@ export default function Trinlinje({ aktivtTrin }) {
           if (nr === aktivtTrin) status = styles.aktiv;
 
           return (
-            <li key={navn} className={`${styles.punkt} ${status}`}>
+            <li
+              key={navn}
+              className={`${styles.punkt} ${status}`}
+              aria-current={nr === aktivtTrin ? "step" : undefined} // skærmlæsere siger "nuværende trin"
+            >
               {/* Stregen før trinnet – farven styres af status-klassen i CSS */}
               <span className={styles.streg} />
               {/* Færdige trin viser ✓, ellers vises nummeret */}
-              <span className={styles.cirkel}>{nr < aktivtTrin ? "✓" : nr}</span>
+              <span className={styles.cirkel} aria-hidden="true">{nr < aktivtTrin ? "✓" : nr}</span>
               <span className={styles.navn}>{navn}</span>
+              {nr < aktivtTrin && <span className="kunSkaermlaeser">(færdig)</span>}
             </li>
           );
         })}
@@ -53,8 +59,9 @@ export default function Trinlinje({ aktivtTrin }) {
       {/* Nedtællingen. aria-live="off" sørger for, at skærmlæsere ikke læser
           det nye tal op hvert eneste sekund */}
       <p className={styles.timer} aria-live="off">
+        <span className="kunSkaermlaeser">Tid tilbage: </span>
         {minutter}:{rest}
       </p>
-    </div>
+    </section>
   );
 }

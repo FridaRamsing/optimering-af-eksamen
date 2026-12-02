@@ -6,10 +6,13 @@ import { kategoriInfo } from "@/lib/kategorier";
 import EventCard from "@/app/components/EventCard";
 import KategoriHero from "@/app/components/KategoriHero";
 import GenreFilter from "@/app/components/GenreFilter";
+import SorterVaelger from "@/app/components/SorterVaelger";
 import FilterLinje from "@/app/components/FilterLinje";
 import KategoriLoading from "@/app/components/KategoriLoading";
 import KategoriIngenResultater from "@/app/components/KategoriIngenResultater";
 import { kategoriGenrer, genreNavn } from "@/lib/genre";
+import { erGyldigDag } from "@/lib/dato";
+import { filtrerOgSorter, gyldigSortering, lavByer } from "@/lib/eventFiltre";
 import styles from "./page.module.css";
 
 // Unikke værdier fra én kolonne, sorteret. Set fjerner dubletter: ["pop", "pop", "rap"] → ["pop", "rap"]
@@ -21,9 +24,12 @@ function unikke(raekker, kolonne) {
 
 export default function KategoriIndhold() {
   const { kategori } = useParams();
-  // Filtre fra URL'en, fx ?genre=pop&pris=300-500&dato=2027-01-01&by=Herning
-  const { genre, pris, dato, by } = Object.fromEntries(useSearchParams());
-  const filtre = { genre, pris, dato, by };
+  // Filtre fra URL'en, fx ?genre=pop&pris=300-500&dato=2027-01-01&by=Herning&sort=alfabet
+  const { genre, pris, by, ...resten } = Object.fromEntries(useSearchParams());
+  // Ugyldige værdier ignoreres, fx ?dato=hest
+  const dato = erGyldigDag(resten.dato) ? resten.dato : undefined;
+  const sort = gyldigSortering(resten.sort);
+  const filtre = { genre, pris, dato, by, sort };
 
   const svar = useHent(async () => {
     // Hent genre og by for alle events i kategorien – bruges til knapper og dropdown
@@ -36,7 +42,7 @@ export default function KategoriIndhold() {
     let query = supabase
       .from("event")
       .select(
-        "id, titel, image_url, card_image_url, kategori, genre, spillested, by, starts_at, pris_fra, ekstra_datoer",
+        "id, titel, image_url, card_image_url, kategori, genre, spillested, by, starts_at, pris_fra, ekstra_datoer, event_dato(starts_at)",
       )
       .eq("kategori", kategori);
 
@@ -51,34 +57,24 @@ export default function KategoriIndhold() {
       if (maxPris >= 0) query = query.lte("pris_fra", maxPris);
     }
 
-    // Events fra og med den valgte dato
-    if (dato) {
-      query = query.gte("starts_at", dato);
-    }
-
-    if (by) {
-      query = query.eq("by", by);
-    }
-
-    const { data: events, error } = await query.order("starts_at", {
-      ascending: true,
-    });
-
-    return { valgData, events, error };
-  }, JSON.stringify({ kategori, ...filtre }));
+    const { data, error } = await query;
+    return { valgData, data, error };
+    // Dato, by og sortering sker i browseren, så de henter ikke data igen
+  }, JSON.stringify({ kategori, genre, pris }));
 
   if (!kategoriInfo[kategori]) {
     notFound();
   }
 
   if (!svar) return <KategoriLoading />;
-  const { valgData, events, error } = svar;
+  const { valgData, data, error } = svar;
+  const events = filtrerOgSorter(data ?? [], { dato, by, sort });
 
   // Den faste liste først, derefter evt. genrer fra Supabase, som ikke står på listen
   const genrer = [
     ...new Set([...kategoriGenrer[kategori], ...unikke(valgData, "genre")]),
   ];
-  const byer = unikke(valgData, "by");
+  const byer = lavByer(valgData);
   // Som { vaerdi, tekst }, fordi funktioner ikke kan sendes til klientkomponenter
   const muligheder = genrer.map((g) => ({ vaerdi: g, tekst: genreNavn(g) }));
 
@@ -92,20 +88,23 @@ export default function KategoriIndhold() {
       <GenreFilter kategori={kategori} genrer={genrer} filtre={filtre} />
 
       <div className={styles.indhold}>
-        <FilterLinje
-          sti={`/kategori/${kategori}`}
-          filtre={filtre}
-          felt="genre"
-          muligheder={muligheder}
-          byer={byer}
-        />
+        <div className={styles.vaerktoejer}>
+          <FilterLinje
+            sti={`/kategori/${kategori}`}
+            filtre={filtre}
+            felt="genre"
+            muligheder={muligheder}
+            byer={byer}
+          />
+          <SorterVaelger sti={`/kategori/${kategori}`} filtre={filtre} />
+        </div>
 
         {error && <p>Noget gik galt. Prøv igen senere.</p>}
 
         {/* Filtre valgt, men ingen events → Freias boks med "Ryd alle filtre" */}
         {!error && events.length === 0 && harFiltre && (
           <div className={styles.ingenResultater}>
-            <KategoriIngenResultater kategori={kategori} />
+            <KategoriIngenResultater kategori={kategori} sort={sort} />
           </div>
         )}
 
@@ -116,7 +115,7 @@ export default function KategoriIndhold() {
         {!error && events.length > 0 && (
           <>
             <p className={styles.antal}>
-              {events.length} muligheder for nye minder
+              {events.length} {events.length === 1 ? "mulighed" : "muligheder"} for nye minder
             </p>
             <ul className={styles.grid}>
               {events.map((event) => (

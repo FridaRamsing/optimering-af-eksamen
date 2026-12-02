@@ -21,11 +21,18 @@ export default function EventInfoBar({ event, foersteDato }) {
         .filter((punkt) => punkt.vaerdi)
         .map((punkt) => (
           <div key={punkt.label} className={styles.punkt}>
-            <Image src={`/assets/icons/${punkt.ikon}`} alt="" width={20} height={20} />
-            <div>
-              <dt className={styles.label}>{punkt.label}</dt>
-              <dd className={styles.vaerdi}>{punkt.vaerdi}</dd>
-            </div>
+            {/* En <div> i en <dl> må kun indeholde <dt> og <dd>, så ikonet ligger inde i <dt> */}
+            <dt className={styles.label}>
+              <Image
+                src={`/assets/icons/${punkt.ikon}`}
+                alt=""
+                width={20}
+                height={20}
+                className={styles.ikon}
+              />
+              {punkt.label}
+            </dt>
+            <dd className={styles.vaerdi}>{punkt.vaerdi}</dd>
           </div>
         ))}
     </dl>

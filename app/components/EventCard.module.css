@@ -168,7 +168,12 @@
 }
 
 .link:focus-visible {
-  outline: none; /* Kortet lyser op i stedet (focus-within) */
+  outline: none; /* Rammen vises rundt om hele kortet i stedet */
+}
+
+.link:focus-visible::after {
+  border: 2px solid var(--color-focus);
+  border-radius: 12px;
 }
 
 .sted {

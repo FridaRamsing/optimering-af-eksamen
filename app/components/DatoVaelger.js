@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { lavUrl } from "@/lib/filterUrl";
 import styles from "./DatoVaelger.module.css";
 
 // "2026-12-15T19:30:00" → "15. december"
@@ -32,13 +33,14 @@ export default function DatoVaelger({ eventId, datoer }) {
     setVisFejl(false); // Fejlen forsvinder, så snart man vælger
   }
 
-  // Uden valgt dato vises en fejl. Ellers går man videre til pladsvalget
+  // Uden valgt dato vises en fejl. Ellers går man i kø,
+  // og køen sender brugeren videre til pladsvalget med samme event og dato
   function koeb() {
     if (!valgtId) {
       setVisFejl(true);
       return;
     }
-    router.push(`/pladser?event=${eventId}&dato=${valgtId}`);
+    router.push(lavUrl("/koe", { event: eventId, dato: valgtId }));
   }
 
   return (

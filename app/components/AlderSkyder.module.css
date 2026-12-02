@@ -46,9 +46,13 @@
 }
 
 .skyder:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
   box-shadow: var(--lys-op-effekt);
 }
 
 .skyder:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
   box-shadow: var(--lys-op-effekt);
 }

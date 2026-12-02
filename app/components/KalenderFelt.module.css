@@ -1,0 +1,165 @@
+/* Mål og farver fra Figma: "Dato – kalender" */
+.felt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--gap-24) 0 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit; /* Knapper arver ikke fonten automatisk */
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.felt:hover {
+  box-shadow: var(--lys-op-effekt);
+}
+
+/* Blå kant, når kalenderen er åben, eller en dato er valgt */
+.aktivtFelt {
+  border-color: var(--color-primary);
+}
+
+.pil {
+  transition: transform 0.2s ease;
+}
+
+.pilOp {
+  transform: rotate(180deg);
+}
+
+/* ===== Kalenderen ===== */
+.kalender {
+  margin-top: var(--gap-8);
+  padding: var(--gap-16);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Forrige måned | november 2026 | næste måned */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.maaned {
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+}
+
+.maanedKnap {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--fs-2xl);
+  cursor: pointer;
+}
+
+.maanedKnap:hover {
+  background: var(--color-border);
+}
+
+.maanedKnap[aria-disabled="true"] {
+  background: none;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dage {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed; /* Alle syv kolonner er lige brede */
+  text-align: center;
+}
+
+.dage th {
+  height: 32px;
+  color: var(--color-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fx-regular);
+}
+
+.dage td {
+  height: 48px;
+}
+
+.dag {
+  width: 36px;
+  height: 36px;
+  border: 2px solid transparent; /* Holder pladsen, så dagen i dag ikke flytter sig */
+  border-radius: 50%;
+  background: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fx-medium);
+  cursor: pointer;
+}
+
+.dag:hover {
+  background: var(--color-border);
+}
+
+/* Tidligere dage kan ikke vælges */
+.dag:disabled {
+  background: none;
+  color: var(--color-border);
+  cursor: not-allowed;
+}
+
+/* Ring om dagen i dag */
+.iDag {
+  border-color: var(--color-primary);
+  font-weight: var(--fx-bold);
+}
+
+/* Den valgte dag er fyldt ud */
+.valgt,
+.valgt:hover {
+  background: var(--color-primary);
+  font-weight: var(--fx-bold);
+}
+
+/* "Ryd" til venstre og noten til højre */
+.bund {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-8);
+  min-height: 32px;
+}
+
+.ryd {
+  padding: 4px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.note {
+  margin-left: auto; /* Skubber noten helt til højre, også uden "Ryd" */
+  color: var(--color-muted);
+  font-size: var(--fs-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pil {
+    transition: none;
+  }
+}

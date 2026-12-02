@@ -1,7 +1,7 @@
 /* Billetten: tre dele i én række */
 .billet {
   display: grid;
-  grid-template-columns: 62px 1fr 116px; /* nummer | info (fylder resten) | QR + pris */
+  grid-template-columns: 62px 1fr 116px; /* nummer | info (fylder resten) | pris */
   min-height: 132px;
   border-radius: 8px;
   background: var(--color-light); /* hvid billet */
@@ -62,11 +62,11 @@
   font-weight: 700;
 }
 
-/* Højre: QR og pris */
+/* Højre: prisen */
 .hoejre {
   position: relative; /* så hullerne kan placeres i forhold til denne boks */
   display: flex;
-  flex-direction: column; /* QR over pris */
+  flex-direction: column; /* "PRIS" over beløbet */
   align-items: center; /* centreret vandret */
   justify-content: center; /* centreret lodret */
   gap: var(--gap-8);
@@ -97,7 +97,7 @@
   bottom: -8px;
 }
 
-/* "PRIS" – lille grå overskrift (bruges i stedet for QR-koden) */
+/* "PRIS" – lille grå overskrift over beløbet */
 .prisLabel {
   font-size: 9px;
   text-transform: uppercase;
@@ -105,7 +105,7 @@
   color: var(--color-border);
 }
 
-/* "375 DKK" under QR-koden */
+/* "375 DKK" under overskriften */
 .pris {
   font-size: var(--fs-sm);
   font-weight: 700;

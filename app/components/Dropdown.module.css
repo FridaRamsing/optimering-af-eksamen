@@ -1,0 +1,121 @@
+/* Mål og farver fra Figma: "Filtrering - byer drop down" og "Sorter efter - fold ud" */
+.boks {
+  position: relative; /* Ankeret for den svævende liste */
+}
+
+.knap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-8);
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--gap-24) 0 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit; /* Knapper arver ikke fonten automatisk */
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+}
+
+.knap:hover {
+  box-shadow: var(--lys-op-effekt);
+}
+
+/* Blå kant, når listen er åben, eller noget er valgt */
+.aktivKnap {
+  border-color: var(--color-primary);
+}
+
+/* Lange navne slutter med "…" */
+.tekst {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pil {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.pilOp {
+  transform: rotate(180deg);
+}
+
+/* ===== Listen ===== */
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+  max-height: 272px; /* Plads til 5 valg. Er der flere, kan man scrolle */
+  margin-top: 4px;
+  padding: var(--gap-8);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  list-style: none;
+  overflow-y: auto;
+  color-scheme: dark; /* Mørk scrollbar */
+}
+
+/* display: flex ville ellers vinde over hidden */
+.liste[hidden] {
+  display: none;
+}
+
+.svaevende {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 10; /* Over eventkortene */
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.valg {
+  display: flex;
+  flex-shrink: 0; /* Valgene må ikke blive klemt i en lang liste */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-8);
+  min-height: 44px;
+  padding: var(--gap-8) 10px;
+  border-radius: 4px;
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  cursor: pointer;
+}
+
+/* Det valg, musen eller tastaturet er på */
+.aktivtValg {
+  background: var(--color-border);
+}
+
+.valgt {
+  background: #263356; /* Mørkeblå fra Figma */
+}
+
+/* Er man på det valgte, skal begge dele kunne ses */
+.valgt.aktivtValg {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+/* Fluebenet er lysere end i Figma, så det er nemmere at se.
+   / "" betyder, at skærmlæsere ikke læser det op */
+.valgt::after {
+  content: "✓" / "";
+  color: #a0c0ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pil {
+    transition: none;
+  }
+}

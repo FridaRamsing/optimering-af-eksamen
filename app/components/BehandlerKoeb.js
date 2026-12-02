@@ -22,11 +22,12 @@ export default function BehandlerKoeb({ onFaerdig }) {
     // Ruller op, så headeren ses øverst – som i designet
     window.scrollTo(0, 0);
 
-    // Låser scroll på siden bagved, mens overlayet vises
-    document.body.style.overflow = "hidden";
+    // Låser scroll på siden bagved, mens overlayet vises.
+    // Det er <html>, der scroller. Låser vi <body>, holder headeren (sticky) op med at virke
+    document.documentElement.style.overflow = "hidden";
     // Oprydning: scroll virker igen, når overlayet forsvinder
     return () => {
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
   }, []);
 

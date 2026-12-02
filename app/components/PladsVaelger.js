@@ -247,7 +247,6 @@ export default function PladsVaelger({ eventId, datoId, pris, titel, info }) {
                   raekke={v.raekke}
                   plads={v.plads}
                   pris={pris.toLocaleString("da-DK")}
-                  visQr={false} // "PRIS" i stedet for QR-kode – man har ikke købt endnu
                 />
                 {/* Lille × i hjørnet til at fjerne pladsen igen */}
                 <button

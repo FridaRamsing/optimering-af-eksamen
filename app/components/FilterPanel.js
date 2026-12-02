@@ -1,19 +1,20 @@
 // Kører i browseren, fordi panelet skal åbne/lukke og huske brugerens valg
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { lavUrl } from "@/lib/filterUrl";
-import PrisSkyder, { PRIS_MAX } from "./PrisSkyder";
+import { byNavn } from "@/lib/eventFiltre";
+import { laesPris, PRIS_MAX } from "@/lib/pris";
+import { useKlikUdenfor } from "@/lib/useKlikUdenfor";
+import Dropdown from "./Dropdown";
+import KalenderFelt from "./KalenderFelt";
+import PrisSkyder from "./PrisSkyder";
 import styles from "./FilterPanel.module.css";
 
-// "300-600" → [300, 600]. Mangler en grænse, bruges 0 eller PRIS_MAX
-function lavPrisSpaend(pris) {
-  if (!pris) return [0, PRIS_MAX];
-  const [min, max] = pris.split("-").map((tal) => parseInt(tal));
-  return [min >= 0 ? min : 0, max >= 0 ? max : PRIS_MAX];
-}
+// Så mange genrer vises ud over "Alle", før man folder resten ud
+const ANTAL_SYNLIGE = 4;
 
 // "Filtrer"-knappen og panelet, der folder ud under den
 // felt er det filter, knapperne styrer: "genre" på kategorisiden og "kategori" i generatoren
@@ -25,7 +26,9 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
   const [valg, setValg] = useState("");
   const [prisSpaend, setPrisSpaend] = useState([0, PRIS_MAX]);
   const [dato, setDato] = useState("");
-  const [by, setBy] = useState("");
+  // null = intet valgt endnu ("Vælg by"), "" = "Alle byer"
+  const [by, setBy] = useState(null);
+  const [visAlle, setVisAlle] = useState(false); // Er alle genrer foldet ud?
 
   const wrapperRef = useRef(null);
   const knapRef = useRef(null);
@@ -34,9 +37,10 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
   // Ved åbning starter kladden med de filtre, der allerede står i URL'en
   function aaben() {
     setValg(filtre[felt] ?? "");
-    setPrisSpaend(lavPrisSpaend(filtre.pris));
+    setPrisSpaend(laesPris(filtre.pris));
     setDato(filtre.dato ?? "");
-    setBy(filtre.by ?? "");
+    setBy(byNavn(filtre.by) ?? null);
+    setVisAlle(false);
     setErAaben(true);
   }
 
@@ -46,37 +50,39 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
     knapRef.current?.focus({ preventScroll: true });
   }
 
-  // Når panelet er åbent: flyt fokus ind i det, og luk ved Escape eller klik udenfor
+  const lukUdenFokus = useCallback(() => setErAaben(false), []);
+  useKlikUdenfor(wrapperRef, erAaben, lukUdenFokus);
+
+  // Flyt fokus ind i panelet, når det åbner
   useEffect(() => {
-    if (!erAaben) return;
-
     // preventScroll: browseren må ikke scrolle siden, når fokus flyttes
-    panelRef.current?.focus({ preventScroll: true });
-
-    function vedTast(e) {
-      if (e.key === "Escape") {
-        setErAaben(false);
-        knapRef.current?.focus({ preventScroll: true });
-      }
-    }
-    function vedKlik(e) {
-      if (!wrapperRef.current?.contains(e.target)) setErAaben(false);
-    }
-
-    document.addEventListener("keydown", vedTast);
-    document.addEventListener("mousedown", vedKlik);
-    // Oprydning: fjern lytterne igen, når panelet lukker
-    return () => {
-      document.removeEventListener("keydown", vedTast);
-      document.removeEventListener("mousedown", vedKlik);
-    };
+    if (erAaben) panelRef.current?.focus({ preventScroll: true });
   }, [erAaben]);
+
+  // Escape lukker panelet. Er kalenderen eller bylisten åben, lukker de først,
+  // fordi de stopper tastetrykket med stopPropagation
+  function vedTast(e) {
+    if (e.key === "Escape" && erAaben) luk();
+  }
+
+  // De første genrer vises altid. Er en skjult genre valgt, vises den også
+  const synlige = visAlle
+    ? muligheder
+    : muligheder.filter((m, i) => i < ANTAL_SYNLIGE || m.vaerdi === valg);
+  const antalSkjulte = muligheder.length - synlige.length;
+
+  // Byen fra URL'en skal kunne ses, også selvom den ikke er på listen
+  const alleByer = by && !byer.includes(by) ? [by, ...byer] : byer;
+  const byMuligheder = [
+    { vaerdi: "", tekst: "Alle byer" },
+    ...alleByer.map((b) => ({ vaerdi: b, tekst: b })),
+  ];
 
   function nulstil() {
     setValg("");
     setPrisSpaend([0, PRIS_MAX]);
     setDato("");
-    setBy("");
+    setBy(null);
   }
 
   // Lægger alle valg i URL'en på én gang. Siden henter så de filtrerede events
@@ -92,7 +98,7 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
   }
 
   return (
-    <div className={styles.wrapper} ref={wrapperRef}>
+    <div className={styles.wrapper} ref={wrapperRef} onKeyDown={vedTast}>
       <button
         ref={knapRef}
         type="button"
@@ -125,7 +131,7 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
           {/* ===== Kategori (genrer) ===== */}
           <div className={styles.sektion} role="group" aria-labelledby="filter-kategori">
             <p id="filter-kategori" className={styles.label}>Kategori</p>
-            <div className={styles.genrer}>
+            <div id="filter-genrer" className={styles.genrer}>
               <button
                 type="button"
                 className={`${styles.genre} ${!valg ? styles.valgt : ""}`}
@@ -134,7 +140,7 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
               >
                 Alle
               </button>
-              {muligheder.map((m) => (
+              {synlige.map((m) => (
                 <button
                   key={m.vaerdi}
                   type="button"
@@ -146,6 +152,26 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
                 </button>
               ))}
             </div>
+
+            {/* Knappen vises kun, hvis der er noget at folde ud eller sammen */}
+            {(antalSkjulte > 0 || (visAlle && muligheder.length > ANTAL_SYNLIGE)) && (
+              <button
+                type="button"
+                className={styles.seMere}
+                aria-expanded={visAlle}
+                aria-controls="filter-genrer"
+                onClick={() => setVisAlle(!visAlle)}
+              >
+                <span>{visAlle ? "Se færre" : `Se +${antalSkjulte} mere`}</span>
+                <Image
+                  src="/assets/icons/pil-ned.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className={visAlle ? styles.pilOp : undefined}
+                />
+              </button>
+            )}
           </div>
 
           <hr className={styles.streg} />
@@ -155,36 +181,22 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
 
           <hr className={styles.streg} />
 
-          {/* ===== Dato (fra og med) ===== */}
+          {/* ===== Dato (kun den valgte dag) ===== */}
           <div className={styles.sektion}>
-            <label htmlFor="filter-dato" className={styles.label}>Dato</label>
-            <input
-              id="filter-dato"
-              type="date"
-              className={styles.felt}
-              value={dato}
-              onChange={(e) => setDato(e.target.value)}
-            />
+            <p className={styles.label}>Dato</p>
+            <KalenderFelt vaerdi={dato} onChange={setDato} />
           </div>
 
           {/* ===== Byer ===== */}
           <div className={styles.sektion}>
-            <label htmlFor="filter-by" className={styles.label}>Byer</label>
-            <div className={styles.selectBoks}>
-              <select
-                id="filter-by"
-                className={`${styles.felt} ${styles.select}`}
-                value={by}
-                onChange={(e) => setBy(e.target.value)}
-              >
-                <option value="">Alle byer</option>
-                {byer.map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
-              {/* Pilen fra Figma peger op, så den drejes 180° i CSS */}
-              <Image src="/assets/icons/pil-op.svg" alt="" width={32} height={32} className={styles.pil} />
-            </div>
+            <p className={styles.label}>Byer</p>
+            <Dropdown
+              label="Byer"
+              pladsholder="Vælg by"
+              muligheder={byMuligheder}
+              vaerdi={by}
+              onChange={setBy}
+            />
           </div>
 
           <div className={styles.bund}>

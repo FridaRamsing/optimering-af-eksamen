@@ -5,6 +5,8 @@ import MenuBar from "../components/MenuBar";
 import BrugerNavn from "../components/BrugerNavn";
 import MineBilletterListe from "../components/MineBilletterListe";
 
+export const metadata = { title: "Mine billetter" };
+
 export default function MineBilletterPage() {
   return (
     <main className={styles.baggrund}>

@@ -3,7 +3,7 @@
    ============================== */
 .koe {
   position: relative; /* Så billedet (fill) placeres i forhold til sektionen */
-  height: calc(100dvh - 94px); /* Hele den synlige skærm minus headeren */
+  height: calc(100dvh - var(--header-hoejde)); /* Hele den synlige skærm minus headeren */
   min-height: 560px; /* Bliver aldrig så lav, at teksten og buen støder sammen */
   overflow: hidden; /* Skjuler alt, der stikker ud */
   background: var(--color-bg-dark); /* Mørk farve, mens billedet loader */

@@ -42,4 +42,9 @@
   }
 }
 
- 
+/* Står stille for brugere, der har slået animationer fra i styresystemet */
+@media (prefers-reduced-motion: reduce) {
+  .stjerne {
+    animation: none;
+  }
+}

@@ -32,7 +32,7 @@ export default function EventHero({ event, datoTekst }) {
         <div className={styles.portraet}>
           <Image
             src={event.detalje_image_url}
-            alt={event.kunstner}
+            alt={event.kunstner ?? ""}
             fill
             sizes="(max-width: 800px) 160px, 320px"
             className={styles.portraetBillede}

@@ -41,8 +41,9 @@
   }
 }
 
-/* Siden bagved må ikke scrolle, mens panelet er åbent */
-:global(body):has(.panel[open]) {
+/* Siden bagved må ikke scrolle, mens panelet er åbent.
+   html og ikke body, ellers holder headeren (sticky) op med at virke */
+:global(html):has(.panel[open]) {
   overflow: hidden;
 }
 
@@ -232,7 +233,7 @@
 .laesMere:focus-visible,
 .luk:focus-visible,
 .vaelg:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 

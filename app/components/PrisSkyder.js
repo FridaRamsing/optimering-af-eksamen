@@ -1,29 +1,20 @@
 "use client";
 
+import { kr, PRIS_MAX, prisTekst } from "@/lib/pris";
 import styles from "./PrisSkyder.module.css";
 
-// Prisspændet i skyderen. Står "til" helt i bund, betyder det "2.000+" (ingen øvre grænse)
-export const PRIS_MAX = 2000;
-const TRIN = 50;
-
-// 1500 → "1.500"
-function kr(tal) {
-  return tal.toLocaleString("da-DK");
-}
+const TRIN = 50; // Skyderen flytter sig 50 kr. ad gangen
 
 // Skyder med to håndtag. vaerdi = [min, max]. onChange får et nyt [min, max]
 export default function PrisSkyder({ vaerdi, onChange }) {
   const [min, max] = vaerdi;
-  const alle = min === 0 && max === PRIS_MAX;
   const tilTekst = max === PRIS_MAX ? `${kr(PRIS_MAX)}+ kr.` : `${kr(max)} kr.`;
 
   return (
     <div className={styles.skyder} role="group" aria-labelledby="pris-label">
       <div className={styles.top}>
         <p id="pris-label" className={styles.label}>Pris</p>
-        <p className={styles.status}>
-          {alle ? "Alle priser" : `${kr(min)} - ${tilTekst}`}
-        </p>
+        <p className={styles.status}>{prisTekst(vaerdi)}</p>
       </div>
 
       {/* To range-inputs oven i hinanden. Den blå streg viser det valgte spænd */}

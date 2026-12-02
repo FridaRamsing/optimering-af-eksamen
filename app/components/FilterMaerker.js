@@ -1,19 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import { datoTekst } from "@/lib/dato";
+import { byNavn } from "@/lib/eventFiltre";
 import { lavUrl } from "@/lib/filterUrl";
+import { laesPris, prisTekst } from "@/lib/pris";
 import styles from "./FilterLinje.module.css";
-
-// "300-500" → "300 - 500 kr."  /  "300-" (ingen øvre grænse) → "Fra 300 kr."
-function prisTekst(pris) {
-  const [min, max] = pris.split("-");
-  return max ? `${min} - ${max} kr.` : `Fra ${min} kr.`;
-}
-
-// "2027-01-15" → "Fra 15. jan."
-function datoTekst(dato) {
-  const tekst = new Date(dato).toLocaleDateString("da-DK", { day: "numeric", month: "short" });
-  return `Fra ${tekst}`;
-}
 
 // Laver listen over aktive filtre. felt er "genre" på kategorisiden og "kategori" i generatoren
 export function aktiveFiltre(filtre, felt, muligheder) {
@@ -21,9 +12,9 @@ export function aktiveFiltre(filtre, felt, muligheder) {
   const valgt = muligheder.find((m) => m.vaerdi === filtre[felt]);
 
   if (valgt) aktive.push({ navn: felt, tekst: valgt.tekst });
-  if (filtre.pris) aktive.push({ navn: "pris", tekst: prisTekst(filtre.pris) });
+  if (filtre.pris) aktive.push({ navn: "pris", tekst: prisTekst(laesPris(filtre.pris)) });
   if (filtre.dato) aktive.push({ navn: "dato", tekst: datoTekst(filtre.dato) });
-  if (filtre.by) aktive.push({ navn: "by", tekst: filtre.by });
+  if (filtre.by) aktive.push({ navn: "by", tekst: byNavn(filtre.by) });
   return aktive;
 }
 

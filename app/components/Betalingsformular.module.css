@@ -57,7 +57,7 @@
 /* Blå ramme om det felt, man skriver i – vigtigt for dem, der bruger tastatur */
 .felt input:focus,
 .felt select:focus {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px; /* lidt luft mellem feltet og den blå ramme */
 }
 

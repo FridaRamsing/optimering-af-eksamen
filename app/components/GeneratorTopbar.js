@@ -52,11 +52,19 @@ export default function GeneratorTopbar({ alder, koen, filtre, maerker }) {
     setVisAlder(alder);
   }
 
-  // Vis den lille topbar, når den store er scrollet op over skærmen
+  // Vis den lille topbar, når den store er scrollet op bag headeren
   useEffect(() => {
-    const observer = new IntersectionObserver(([element]) => {
-      setErLille(!element.isIntersecting && element.boundingClientRect.top < 0);
-    });
+    // Læser headerens højde fra CSS: "89px" → 89
+    const headerHoejde = parseInt(
+      getComputedStyle(document.documentElement).getPropertyValue("--header-hoejde"),
+    );
+    const observer = new IntersectionObserver(
+      ([element]) => {
+        setErLille(!element.isIntersecting && element.boundingClientRect.top < headerHoejde);
+      },
+      // Det øverste af skærmen er dækket af headeren og tæller derfor ikke som synligt
+      { rootMargin: `-${headerHoejde}px 0px 0px 0px` },
+    );
     observer.observe(topbarRef.current);
     return () => observer.disconnect(); // Oprydning, når komponenten forsvinder
   }, []);

@@ -9,10 +9,17 @@
 }
 
 .punkt {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px var(--gap-40);
+  --luft: var(--gap-40); /* Luft i siderne – mindre på mobil */
+  position: relative; /* Ikonet placeres ud fra feltet */
+  padding: 4px var(--luft) 4px calc(var(--luft) + 32px); /* 32px = ikonet (20px) + afstand (12px) */
+}
+
+/* Ikonet til venstre, midt for de to tekstlinjer */
+.ikon {
+  position: absolute;
+  top: 50%;
+  left: var(--luft);
+  transform: translateY(-50%);
 }
 
 /* Lodret streg mellem felterne – ikke før det første */
@@ -39,7 +46,7 @@
   }
 
   .punkt {
-    padding: 4px var(--gap-16);
+    --luft: var(--gap-16);
   }
 
   /* To kolonner på mobil, så stregerne giver ikke mening */

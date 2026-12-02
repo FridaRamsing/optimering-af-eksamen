@@ -10,6 +10,10 @@
   --color-light: #f6f6f6;
   --color-text: #fefbfb;
   --color-primary: #024ddf;
+  --color-focus: #fff2c2; /* Fokusramme: lys nok til at kunne ses på de mørke baggrunde */
+
+  /* Headerens højde. Bruges, så indholdet ikke havner bag den (samme breakpoints som i Header.module.css) */
+  --header-hoejde: 89px;
 
   /* Baggrund fra Figma (color style "Space effekt") */
   --space-effekt:
@@ -55,14 +59,37 @@
   --gap-48: 48px;
 }
 
+/* Headeren fylder mere, når menuen og knappen får deres egne linjer.
+   Ændrer I headerens højde, skal tallene her også ændres */
+@media (max-width: 1250px) {
+  :root {
+    --header-hoejde: 106px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --header-hoejde: 143px;
+  }
+}
+
 html {
   height: 100%;
+  scroll-padding-top: var(--header-hoejde); /* Links som #datoer stopper under headeren og ikke bag den */
 }
 
 html,
 body {
   max-width: 100vw;
+}
+
+html {
   overflow-x: hidden;
+}
+
+/* clip i stedet for hidden: hidden gør body til en scroll-boks, og så virker sticky ikke */
+body {
+  overflow-x: clip;
 }
 
 
@@ -90,3 +117,50 @@ a {
   text-decoration: none;
 }
 
+/* Pakker siden ind mellem header og footer. Har samme layout som body */
+.sideIndhold {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Får kun fokus via "Spring til indhold", så den behøver ingen ramme */
+.sideIndhold:focus {
+  outline: none;
+}
+
+/* ==============================
+   TILGÆNGELIGHED (a11y)
+   ============================== */
+/* Fokusramme til tastaturbrugere. :where() gør reglen svag, så komponenterne kan have deres egen */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Usynlig på skærmen, men læses op af skærmlæsere */
+.kunSkaermlaeser {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* "Spring til indhold" ligger over skærmens kant, indtil den får fokus med Tab */
+.springLink {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 1100; /* Over headeren (z-index 1000) */
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: var(--fx-semibold);
+  transform: translateY(-200%);
+}
+
+.springLink:focus {
+  transform: none;
+}

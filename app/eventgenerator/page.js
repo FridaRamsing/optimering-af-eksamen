@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useHent } from "@/lib/useHent";
 import { supabase } from "@/lib/supabase";
+import { erGyldigDag } from "@/lib/dato";
+import { filtrerOgSorter, gyldigSortering, lavByer } from "@/lib/eventFiltre";
 import { kategoriInfo } from "@/lib/kategorier";
 import { koenNavn, ALDER_MIN, ALDER_MAX } from "@/lib/maalgruppe";
 import StjerneBaggrund from "@/app/components/StjerneBaggrund";
@@ -16,7 +18,6 @@ import SorterVaelger from "@/app/components/SorterVaelger";
 import styles from "./page.module.css";
 
 const STI = "/eventgenerator";
-const SORTERINGER = ["dato", "pris-lav", "pris-hoej"];
 
 // Valgene i filterpanelet: [{ vaerdi: "musik", tekst: "Musik" }, ...]
 const kategoriMuligheder = Object.entries(kategoriInfo).map(([vaerdi, info]) => ({
@@ -44,7 +45,7 @@ function GeneratorIndhold() {
       koen={koen}
       kategori={kategori}
       pris={pris}
-      dato={dato}
+      dato={erGyldigDag(dato) ? dato : undefined}
       by={by}
       sort={sort}
     />
@@ -56,7 +57,7 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
   const gyldigKategori = kategoriMuligheder.some((m) => m.vaerdi === kategori)
     ? kategori
     : undefined;
-  const gyldigSort = SORTERINGER.includes(sort) ? sort : undefined;
+  const gyldigSort = gyldigSortering(sort);
 
   // Alt fra URL'en samlet, så komponenterne kan bygge nye URL'er uden at miste noget
   const filtre = {
@@ -70,17 +71,15 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
   };
 
   const svar = useHent(async () => {
-    // Alle byer til dropdownen i filterpanelet. Set fjerner dubletter
+    // Alle byer til dropdownen i filterpanelet
     const { data: byData } = await supabase.from("event").select("by");
-    const byer = [...new Set(byData?.map((r) => r.by).filter(Boolean))].sort((a, b) =>
-      a.localeCompare(b, "da"),
-    );
+    const byer = lavByer(byData);
 
     // Hent events, hvor alderen ligger mellem alder_min og alder_max
     let query = supabase
       .from("event")
       .select(
-        "id, titel, card_image_url, kategori, spillested, by, starts_at, pris_fra, ekstra_datoer",
+        "id, titel, card_image_url, kategori, spillested, by, starts_at, pris_fra, ekstra_datoer, event_dato(starts_at)",
       )
       .lte("alder_min", alderTal)
       .gte("alder_max", alderTal);
@@ -100,20 +99,14 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
       if (maxPris >= 0) query = query.lte("pris_fra", maxPris);
     }
 
-    if (dato) query = query.gte("starts_at", dato);
-    if (by) query = query.eq("by", by);
-
-    // Standard er dato: det, der sker snarest, står først
-    if (gyldigSort === "pris-lav") query = query.order("pris_fra", { ascending: true });
-    else if (gyldigSort === "pris-hoej") query = query.order("pris_fra", { ascending: false });
-    else query = query.order("starts_at", { ascending: true });
-
-    const { data: events, error } = await query;
-    return { byer, events, error };
-  }, JSON.stringify(filtre));
+    const { data, error } = await query;
+    return { byer, data, error };
+    // Dato, by og sortering sker i browseren, så de henter ikke data igen
+  }, JSON.stringify({ alderTal, koen, gyldigKategori, pris }));
 
   if (!svar) return null;
-  const { byer = [], events, error } = svar;
+  const { byer = [], data, error } = svar;
+  const events = filtrerOgSorter(data ?? [], { dato, by, sort: gyldigSort });
   const harFiltre = Boolean(gyldigKategori || pris || dato || by);
 
   return (
