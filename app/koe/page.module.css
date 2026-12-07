@@ -6,12 +6,20 @@
   height: calc(100dvh - var(--header-hoejde)); /* Hele den synlige skærm minus headeren */
   min-height: 560px; /* Bliver aldrig så lav, at teksten og buen støder sammen */
   overflow: hidden; /* Skjuler alt, der stikker ud */
-  background: var(--color-bg-dark); /* Mørk farve, mens billedet loader */
+  isolation: isolate; /* Egen lagstak, så stjernehimlen (z-index: -1) ligger over baggrundsfarven */
+  background: var(--color-bg); /* Den mørke farve fra Figma – ses også, mens billedet loader */
 }
 
 /* ==============================
-   BAGGRUNDSBILLEDET
+   BAGGRUNDSBILLEDET – eventets hero-billede
+   Figma: billedet går fra headeren og 721,5px ned af 888px ≈ 81,25 %
    ============================== */
+.billedRamme {
+  position: absolute; /* Placeres i forhold til .koe */
+  inset: 0 0 auto; /* Øverst, i fuld bredde */
+  height: 81.25%;
+}
+
 .billede {
   object-fit: cover; /* Fylder sektionen uden at blive mast */
   object-position: bottom; /* Rykker billedet op */
@@ -30,7 +38,10 @@
   aspect-ratio: 5 / 4; /* Højden følger bredden, så formen altid er den samme */
   border-radius: 50%; /* Gør den firkantede boks til en ellipse */
   background-color: var(--color-bg); /* Den mørke farve fra Figma */
-  box-shadow: 0 -4px 40px rgba(2, 77, 223, 0.45); /* Blåt skær langs kanten */
+  /* Blåt skær langs kanten – i Figma ligger skæret på buen lige under billedets kant */
+  box-shadow:
+    inset 0 6px 16px -6px rgba(2, 77, 223, 0.9),
+    0 -2px 16px rgba(2, 77, 223, 0.35);
   overflow: hidden; /* Stjernerne må ikke vises uden for buen */
   isolation: isolate; /* Egen lagstak, så stjernerne (z-index: -1) ligger OVER buens baggrund */
 }

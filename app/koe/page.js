@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import styles from "./page.module.css";
-import Image from "next/image";
 import StjerneBaggrund from "@/app/components/StjerneBaggrund";
+import KoeBaggrund from "@/app/components/KoeBaggrund";
 import KoeProgress from "@/app/components/KoeProgress";
 import KoeSlider from "@/app/components/KoeSlider";
 
@@ -11,14 +11,16 @@ export default function KoePage() {
   return (
     <main>
       <section className={styles.koe}>
-        <Image
-          src="/assets/images/anne-linnet-koe-billede.jpg"
-          alt=""
-          fill
-          preload
-          sizes="100vw"
-          className={styles.billede}
-        />
+        {/* Stjernehimlen bag det hele – ses under billedet på brede skærme */}
+        <StjerneBaggrund />
+
+        {/* Eventets hero-billede fra Supabase (event-id står i URL'en).
+            useSearchParams kræver Suspense ved statisk build */}
+        <div className={styles.billedRamme}>
+          <Suspense fallback={null}>
+            <KoeBaggrund className={styles.billede} />
+          </Suspense>
+        </div>
 
         {/* Den mørke bue i bunden – stjernehimlen ligger inde i den */}
         <div className={styles.bue} aria-hidden="true">
@@ -26,7 +28,6 @@ export default function KoePage() {
         </div>
 
         {/* Stjernen der rejser langs buens kant */}
-        {/* useSearchParams i KoeSlider kræver Suspense ved statisk build */}
         <Suspense fallback={null}>
           <KoeSlider />
         </Suspense>
