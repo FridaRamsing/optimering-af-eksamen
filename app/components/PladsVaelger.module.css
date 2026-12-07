@@ -117,25 +117,17 @@
    FARVERNE – bruges både på pladserne og i forklaringen
    ============================== */
 .ledig {
-  background: #f5f5f5; /* hvid */
+  background: var(--color-light); /* hvid – #f6f6f6 fra Figma */
 }
 
+/* Valgt plads: grøn uden flueben (Figma: "sædevalg").
+   Gløden gør, at den stadig kan skelnes fra de andre uden kun at bruge farven */
 .valgt {
-  display: grid;
-  place-items: center; /* fluebenet i midten */
-  background: #25a12c; /* grøn */
-  color: var(--color-bg-dark);
+  background: #4b922f; /* grøn fra Figma */
   /* Lys, varm glød rundt om – samme farve som --lys-stroke (betalingskasserne),
      men kraftigere, så den kan ses på en lille plads.
      0 0 = ingen forskydning · 18px = hvor blød gløden er · 6px = hvor langt den rækker ud */
   box-shadow: 0 0 18px 6px rgba(255, 242, 194, 0.5);
-}
-
-/* Flueben, så man ikke kun kan kende valgte pladser på farven.
-   / "" betyder, at skærmlæsere ikke læser fluebenet op */
-.valgt::after {
-  content: "✓" / "";
-  font-weight: var(--fx-bold);
 }
 
 .optaget {

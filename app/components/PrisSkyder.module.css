@@ -144,3 +144,19 @@
   font-weight: var(--fx-medium);
   color: var(--color-muted);
 }
+
+/* ===== Hvid udgave (eventgenerator-bjælken) =====
+   Hvide håndtag uden kant og en hvid streg mellem dem */
+.hvid .valgt {
+  background: var(--color-text);
+}
+
+.hvid .range::-webkit-slider-thumb {
+  border: none;
+}
+
+.hvid .range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: none;
+}

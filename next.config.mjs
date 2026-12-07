@@ -1,7 +1,7 @@
 // Kun ved build, så npm run dev virker som før for hele gruppen
 const erProduktion = process.env.NODE_ENV === "production";
-// På GitHub Pages ligger siden under /ticketmaster-eksamen
-const basePath = erProduktion ? "/ticketmaster-eksamen" : "";
+// På GitHub Pages ligger siden under /optimering-af-eksamen
+const basePath = erProduktion ? "/optimering-af-eksamen" : "";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

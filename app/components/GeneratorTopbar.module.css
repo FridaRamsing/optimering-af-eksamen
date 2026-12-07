@@ -26,66 +26,10 @@
   font-weight: var(--fx-light);
 }
 
-.valg {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap-40);
-}
-
-.alder {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-16);
-  font-size: 17px;
-  font-weight: var(--fx-medium);
-  white-space: nowrap;
-}
-
-.skyderBoks {
-  width: 150px;
-}
-
-/* Den mørke "pille", der holder de tre knapper */
-.segment {
-  display: flex;
-  justify-content: space-between;
-  width: 248px;
-  height: 48px;
-  padding: 3px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-}
-
-.segmentKnap {
-  width: 80px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-muted);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: var(--fx-medium);
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.segmentKnap:hover {
-  color: var(--color-text);
-}
-
-.segmentKnap:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 1px;
-}
-
-/* Den valgte knap er hvid. Står efter .segmentKnap, så den vinder */
-.valgt,
-.valgt:hover {
-  background: var(--color-text);
-  color: #000;
-  font-weight: var(--fx-semibold);
+/* Prisskyderen til højre. Figma: ca. 390px bred */
+.pris {
+  width: 390px;
+  max-width: 100%;
 }
 
 /* Den lille bar ligger fast lige under headeren, når man scroller */
@@ -118,6 +62,12 @@
   font-weight: var(--fx-extrabold);
 }
 
+/* Prisskyderen i den lille bar – uden Fra/Til-felterne */
+.lillePris {
+  flex-shrink: 0;
+  width: 280px;
+}
+
 .lilleMaerker {
   min-width: 0;
   overflow: hidden;
@@ -144,15 +94,19 @@
     font-size: var(--fs-3xl);
   }
 
-  .valg {
-    gap: var(--gap-16);
+  .pris {
+    width: 100%; /* Skyderen fylder hele bredden under titlen */
   }
 
   .lille {
     padding: var(--gap-8) var(--gap-16);
   }
 
+  .lillePris {
+    width: 100%;
+  }
+
   .venstre {
-    display: none; /* På mobil er der kun plads til alder og køn */
+    display: none; /* På mobil er der kun plads til prisen */
   }
 }

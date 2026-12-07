@@ -44,7 +44,7 @@ function GeneratorIndhold() {
 
   return (
     <GeneratorResultater
-      // Alder er valgfri: introen spørger ikke om den, men topbaren kan sætte den
+      // Alder er valgfri: introen spørger ikke om den, men den kan stå i URL'en
       alderTal={alderTal >= ALDER_MIN && alderTal <= ALDER_MAX ? alderTal : undefined}
       koen={koen}
       kategori={kategori}
@@ -119,8 +119,6 @@ function GeneratorResultater({ alderTal, koen, kategori, genre, pris, dato, by, 
   return (
     <>
       <GeneratorTopbar
-        alder={alderTal}
-        koen={koen}
         filtre={filtre}
         maerker={
           <FilterMaerker

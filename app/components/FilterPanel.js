@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { lavUrl } from "@/lib/filterUrl";
 import { byNavn } from "@/lib/eventFiltre";
-import { laesPris, PRIS_MAX } from "@/lib/pris";
+import { laesPris, skrivPris, PRIS_MAX } from "@/lib/pris";
 import { useKlikUdenfor } from "@/lib/useKlikUdenfor";
 import Dropdown from "./Dropdown";
 import KalenderFelt from "./KalenderFelt";
@@ -87,10 +87,7 @@ export default function FilterPanel({ sti, filtre, felt, muligheder, byer, antal
 
   // Lægger alle valg i URL'en på én gang. Siden henter så de filtrerede events
   function visResultater() {
-    const [min, max] = prisSpaend;
-    // Intet prisfilter, hvis hele spændet er valgt. "2.000+" giver "300-" (ingen øvre grænse)
-    const pris =
-      min > 0 || max < PRIS_MAX ? `${min}-${max < PRIS_MAX ? max : ""}` : undefined;
+    const pris = skrivPris(prisSpaend); // [300, 600] → "300-600"
 
     // ...filtre beholder det, panelet ikke styrer (fx alder, køn og sortering)
     router.push(lavUrl(sti, { ...filtre, [felt]: valg, pris, dato, by }), { scroll: false });
