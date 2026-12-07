@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { datoTekst } from "@/lib/dato";
 import { byNavn } from "@/lib/eventFiltre";
+import { genreNavn } from "@/lib/genre";
 import { lavUrl } from "@/lib/filterUrl";
 import { laesPris, prisTekst } from "@/lib/pris";
 import styles from "./FilterLinje.module.css";
@@ -12,6 +13,8 @@ export function aktiveFiltre(filtre, felt, muligheder) {
   const valgt = muligheder.find((m) => m.vaerdi === filtre[felt]);
 
   if (valgt) aktive.push({ navn: felt, tekst: valgt.tekst });
+  // I generatoren kan introen også have valgt en genre (fx "Pop" under Interesser)
+  if (felt !== "genre" && filtre.genre) aktive.push({ navn: "genre", tekst: genreNavn(filtre.genre) });
   if (filtre.pris) aktive.push({ navn: "pris", tekst: prisTekst(laesPris(filtre.pris)) });
   if (filtre.dato) aktive.push({ navn: "dato", tekst: datoTekst(filtre.dato) });
   if (filtre.by) aktive.push({ navn: "by", tekst: byNavn(filtre.by) });

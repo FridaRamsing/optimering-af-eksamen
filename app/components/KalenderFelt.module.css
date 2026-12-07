@@ -26,6 +26,20 @@
   border-color: var(--color-primary);
 }
 
+/* Hvidt felt fra Figma ("Intro til eventgenerator"). Står efter .aktiv-reglen herover,
+   så den blå kant stadig vises, når feltet er åbent eller har en værdi */
+.lys {
+  padding: 0 12px 0 20px;
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-weight: var(--fx-semibold);
+}
+
+.lys.aktivtFelt {
+  border-color: var(--color-primary);
+}
+
 .pil {
   transition: transform 0.2s ease;
 }

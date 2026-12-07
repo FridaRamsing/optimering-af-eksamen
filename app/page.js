@@ -2,7 +2,7 @@ import { byKort, kategoriKort } from "@/lib/forside";
 import ForsideHero from "@/app/components/ForsideHero";
 import SektionOverskrift from "@/app/components/SektionOverskrift";
 import BilledKort from "@/app/components/BilledKort";
-import GaveideBanner from "@/app/components/GaveideBanner";
+import KollektionInspiration from "@/app/components/KollektionInspiration";
 import StjerneBaggrund from "@/app/components/StjerneBaggrund";
 import { PopulaereEvents, KommendeEvents } from "./ForsideEvents";
 import styles from "./page.module.css";
@@ -35,7 +35,7 @@ export default function Forside() {
           </ul>
         </section>
 
-        <GaveideBanner />
+        <KollektionInspiration />
 
         <section className={styles.sektion} aria-labelledby="kategorier">
           <SektionOverskrift id="kategorier">

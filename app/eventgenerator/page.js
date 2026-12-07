@@ -8,13 +8,14 @@ import { filtrerOgSorter, gyldigSortering, lavByer } from "@/lib/eventFiltre";
 import { kategoriInfo } from "@/lib/kategorier";
 import { koenNavn, ALDER_MIN, ALDER_MAX } from "@/lib/maalgruppe";
 import StjerneBaggrund from "@/app/components/StjerneBaggrund";
-import GeneratorFormular from "@/app/components/GeneratorFormular";
+import GeneratorIntro from "@/app/components/GeneratorIntro";
 import EventCard from "@/app/components/EventCard";
 import GeneratorTopbar from "@/app/components/GeneratorTopbar";
 import GeneratorIngenResultater from "@/app/components/GeneratorIngenResultater";
 import FilterLinje from "@/app/components/FilterLinje";
 import FilterMaerker from "@/app/components/FilterMaerker";
 import SorterVaelger from "@/app/components/SorterVaelger";
+import KollektionRaekke from "@/app/components/KollektionRaekke";
 import styles from "./page.module.css";
 
 const STI = "/eventgenerator";
@@ -25,25 +26,29 @@ const kategoriMuligheder = Object.entries(kategoriInfo).map(([vaerdi, info]) => 
   tekst: info.titel,
 }));
 
-// Læser URL'en og viser enten formularen eller resultaterne
+// Læser URL'en og viser enten introen eller resultaterne
 function GeneratorIndhold() {
-  const { alder, koen, kategori, pris, dato, by, sort } = Object.fromEntries(useSearchParams());
+  const { alder, koen, kategori, genre, pris, dato, by, sort } = Object.fromEntries(
+    useSearchParams(),
+  );
   const alderTal = parseInt(alder); // "25" → 25
 
-  // Mangler alder eller køn, eller er de ugyldige → vis formularen
-  if (!(alderTal >= ALDER_MIN && alderTal <= ALDER_MAX) || !koenNavn(koen)) {
+  // Uden køn i URL'en → vis introen. Introen sender altid koen=alle med
+  if (!koenNavn(koen)) {
     return (
       <div className={styles.formularBoks}>
-        <GeneratorFormular />
+        <GeneratorIntro />
       </div>
     );
   }
 
   return (
     <GeneratorResultater
-      alderTal={alderTal}
+      // Alder er valgfri: introen spørger ikke om den, men topbaren kan sætte den
+      alderTal={alderTal >= ALDER_MIN && alderTal <= ALDER_MAX ? alderTal : undefined}
       koen={koen}
       kategori={kategori}
+      genre={genre}
       pris={pris}
       dato={erGyldigDag(dato) ? dato : undefined}
       by={by}
@@ -52,7 +57,7 @@ function GeneratorIndhold() {
   );
 }
 
-function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort }) {
+function GeneratorResultater({ alderTal, koen, kategori, genre, pris, dato, by, sort }) {
   // Ukendte værdier i URL'en ignoreres, fx ?kategori=hest
   const gyldigKategori = kategoriMuligheder.some((m) => m.vaerdi === kategori)
     ? kategori
@@ -64,6 +69,7 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
     alder: alderTal,
     koen,
     kategori: gyldigKategori,
+    genre,
     pris,
     dato,
     by,
@@ -75,14 +81,14 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
     const { data: byData } = await supabase.from("event").select("by");
     const byer = lavByer(byData);
 
-    // Hent events, hvor alderen ligger mellem alder_min og alder_max
     let query = supabase
       .from("event")
       .select(
         "id, titel, card_image_url, kategori, spillested, by, starts_at, pris_fra, ekstra_datoer, event_dato(starts_at)",
-      )
-      .lte("alder_min", alderTal)
-      .gte("alder_max", alderTal);
+      );
+
+    // Er der valgt en alder: kun events, hvor alderen ligger mellem alder_min og alder_max
+    if (alderTal) query = query.lte("alder_min", alderTal).gte("alder_max", alderTal);
 
     // Har man valgt Kvinde eller Mand: vis det køn + events til alle
     if (koen !== "alle") {
@@ -91,6 +97,7 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
 
     // Filtrene tilføjes kun, hvis de er valgt
     if (gyldigKategori) query = query.eq("kategori", gyldigKategori);
+    if (genre) query = query.eq("genre", genre);
 
     // "300-500" → minPris 300 og maxPris 500
     if (pris) {
@@ -102,12 +109,12 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
     const { data, error } = await query;
     return { byer, data, error };
     // Dato, by og sortering sker i browseren, så de henter ikke data igen
-  }, JSON.stringify({ alderTal, koen, gyldigKategori, pris }));
+  }, JSON.stringify({ alderTal, koen, gyldigKategori, genre, pris }));
 
   if (!svar) return null;
   const { byer = [], data, error } = svar;
   const events = filtrerOgSorter(data ?? [], { dato, by, sort: gyldigSort });
-  const harFiltre = Boolean(gyldigKategori || pris || dato || by);
+  const harFiltre = Boolean(gyldigKategori || genre || pris || dato || by);
 
   return (
     <>
@@ -124,6 +131,15 @@ function GeneratorResultater({ alderTal, koen, kategori, pris, dato, by, sort })
           />
         }
       />
+
+      {/* Genveje til kollektionerne (Figma: "Udforsk efter anledning") */}
+      <section className={styles.inspiration} aria-labelledby="inspiration">
+        <div className={styles.inspirationOverskrift}>
+          <h2 id="inspiration">Mangler du inspiration?</h2>
+          <p>Vælg en anledning, hvis du vil – eller se alle forslag herunder</p>
+        </div>
+        <KollektionRaekke />
+      </section>
 
       <div className={styles.indhold}>
         <div className={styles.vaerktoejer}>

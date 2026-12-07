@@ -1,0 +1,92 @@
+/* Teksten står nederst, fordi kortet er en kolonne med justify-content: flex-end */
+.kort {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--gap-8);
+  width: 100%;
+  height: 100%;
+  padding: var(--gap-8);
+  border-radius: 8px;
+  overflow: hidden;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Mørk toning nederst, så teksten kan læses (Figma: "Toning") */
+.kort::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+.billede {
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* z-index: tekst og mærke ligger over toningen */
+.tekster,
+.kort > :not(img) {
+  position: relative;
+  z-index: 1;
+}
+
+.tekster {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.titel {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fx-extrabold);
+}
+
+.undertitel {
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  color: var(--color-light);
+}
+
+/* Varianter */
+.mellem .titel {
+  font-size: var(--fs-xl);
+}
+
+.stor {
+  padding: var(--gap-16);
+}
+
+.stor .titel {
+  font-size: var(--fs-4xl);
+}
+
+.stor .undertitel {
+  font-size: var(--fs-lg);
+}
+
+/* Hover og tastatur-fokus: samme løft og lys som de andre billedkort */
+.kort:hover,
+.kort:focus-visible {
+  box-shadow: var(--lys-op-effekt);
+  transform: translateY(-4px);
+}
+
+.kort:hover .billede {
+  transform: scale(1.05);
+}
+
+@media (max-width: 600px) {
+  .stor .titel {
+    font-size: var(--fs-3xl);
+  }
+
+  .stor .undertitel {
+    font-size: var(--fs-md);
+  }
+}

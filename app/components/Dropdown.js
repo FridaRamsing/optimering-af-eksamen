@@ -11,6 +11,7 @@ import styles from "./Dropdown.module.css";
 // - muligheder:  [{ vaerdi: "dato", tekst: "Dato (tidligste)" }, ...]
 // - vaerdi:      det valgte. null = intet valgt, så pladsholderen vises
 // - svaevende:   true = listen ligger oven på siden i stedet for at skubbe indholdet ned
+// - lys:         true = hvidt felt med mørk tekst (introen til eventgeneratoren)
 export default function Dropdown({
   label,
   muligheder,
@@ -18,6 +19,7 @@ export default function Dropdown({
   pladsholder,
   onChange,
   svaevende = false,
+  lys = false,
 }) {
   const id = useId(); // Unikt id, så der kan være flere dropdowns på samme side
   const boksRef = useRef(null);
@@ -120,16 +122,18 @@ export default function Dropdown({
         aria-expanded={erAaben}
         aria-controls={`${id}-liste`}
         aria-activedescendant={erAaben ? `${id}-${aktiv}` : undefined}
-        className={`${styles.knap} ${erAaben || valgtNr !== -1 ? styles.aktivKnap : ""}`}
+        className={`${styles.knap} ${lys ? styles.lys : ""} ${
+          erAaben || valgtNr !== -1 ? styles.aktivKnap : ""
+        }`}
         onClick={klikKnap}
         onKeyDown={vedTast}
       >
         <span className={styles.tekst}>{muligheder[valgtNr]?.tekst ?? pladsholder}</span>
         <Image
-          src="/assets/icons/pil-ned.svg"
+          src={lys ? "/assets/icons/pil-ned-moerk.svg" : "/assets/icons/pil-ned.svg"}
           alt=""
-          width={24}
-          height={24}
+          width={lys ? 32 : 24}
+          height={lys ? 32 : 24}
           className={`${styles.pil} ${erAaben ? styles.pilOp : ""}`}
         />
       </button>

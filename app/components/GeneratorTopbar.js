@@ -2,19 +2,28 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import AlderSkyder from "./AlderSkyder";
-import { koenValg, koenNavn } from "@/lib/maalgruppe";
+import Skyder from "./Skyder";
+import { koenValg, koenNavn, ALDER_MIN, ALDER_MAX, ALDER_START } from "@/lib/maalgruppe";
 import { lavUrl } from "@/lib/filterUrl";
 import styles from "./GeneratorTopbar.module.css";
 
-// Alder og køn. Egen komponent, fordi de vises i både den store og den lille topbar
+// Alder og køn. Egen komponent, fordi de vises i både den store og den lille topbar.
+// visAlder er null, når der ikke er valgt en alder (introen spørger ikke om alder)
 function TopbarValg({ id, visAlder, setVisAlder, slipSkyder, koen, vaelgKoen }) {
   return (
     <div className={styles.valg}>
       <div className={styles.alder}>
-        <label htmlFor={id}>Alder: {visAlder}</label>
+        <label htmlFor={id}>Alder: {visAlder ?? "Alle"}</label>
         <div className={styles.skyderBoks}>
-          <AlderSkyder id={id} vaerdi={visAlder} onChange={setVisAlder} onSlip={slipSkyder} />
+          <Skyder
+            id={id}
+            vaerdi={visAlder ?? ALDER_START}
+            min={ALDER_MIN}
+            max={ALDER_MAX}
+            tekst={visAlder ? `${visAlder} år` : "Alle aldre"}
+            onChange={setVisAlder}
+            onSlip={slipSkyder}
+          />
         </div>
       </div>
 
@@ -42,14 +51,14 @@ export default function GeneratorTopbar({ alder, koen, filtre, maerker }) {
   const topbarRef = useRef(null);
 
   // Alderen på skyderen. Ændres med det samme, mens man trækker
-  const [visAlder, setVisAlder] = useState(alder);
+  const [visAlder, setVisAlder] = useState(alder ?? null);
   const [forrigeAlder, setForrigeAlder] = useState(alder);
   const [erLille, setErLille] = useState(false);
 
   // Skifter alderen i URL'en (fx med tilbage-knappen), skal skyderen følge med
   if (alder !== forrigeAlder) {
     setForrigeAlder(alder);
-    setVisAlder(alder);
+    setVisAlder(alder ?? null);
   }
 
   // Vis den lille topbar, når den store er scrollet op bag headeren
@@ -78,7 +87,7 @@ export default function GeneratorTopbar({ alder, koen, filtre, maerker }) {
 
   // Kører, når man slipper skyderen (mus/finger) eller slipper en piletast
   function slipSkyder() {
-    if (visAlder === alder) return; // Samme alder som før – intet at hente
+    if (!visAlder || visAlder === alder) return; // Samme alder som før – intet at hente
     hentNyeForslag(visAlder, koen);
   }
 
@@ -98,7 +107,7 @@ export default function GeneratorTopbar({ alder, koen, filtre, maerker }) {
           <h1 className={styles.titel}>Populære events</h1>
           {/* Viser det, kortene faktisk er hentet ud fra (URL'en) */}
           <p className={styles.undertitel}>
-            {koenNavn(koen)}, {alder} år
+            {koenNavn(koen)}, {alder ? `${alder} år` : "alle aldre"}
           </p>
         </div>
         <TopbarValg id="topbar-alder" {...valgProps} />

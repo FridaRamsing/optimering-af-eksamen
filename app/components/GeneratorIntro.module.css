@@ -1,0 +1,200 @@
+/* Mål og farver fra Figma: "Intro til eventgenerator" (682px indhold + 48px luft) */
+.kort {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-40);
+  width: 100%;
+  max-width: 778px;
+  padding: var(--gap-48);
+  border-radius: 16px;
+  background: var(--space-effekt);
+  box-shadow: var(--lys-stroke);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+.titel {
+  font-size: var(--fs-4xl);
+  font-weight: var(--fx-semibold);
+}
+
+.tekst {
+  color: var(--color-light);
+  font-size: var(--fs-xl);
+}
+
+.valg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-40);
+}
+
+.felt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+
+.label {
+  font-size: var(--fs-lg);
+  font-weight: var(--fx-medium);
+}
+
+/* ===== Budget ===== */
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-8);
+}
+
+/* "100 kr." til venstre og "2.000 kr." til højre under skyderen */
+.graenser {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-lg);
+  font-weight: var(--fx-medium);
+}
+
+/* ===== Interesser ===== */
+.interesser {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.piller {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: var(--gap-16) var(--gap-8);
+  list-style: none;
+}
+
+/* Hvide piller fra Figma ("Vælg genre knapper / hvid-ikke-valgt") */
+.pille {
+  height: 44px;
+  padding: 9px var(--gap-16);
+  border: 1px solid var(--color-text);
+  border-radius: 20px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-family: inherit; /* Knapper arver ikke fonten af sig selv */
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.pille:hover {
+  box-shadow: var(--lys-op-effekt);
+}
+
+/* Den valgte pille er blå (Figma: "Blå knap") */
+.valgt {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text);
+}
+
+/* "Se +4 mere" – understreget tekst med pil */
+.seMere {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 var(--gap-8);
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.seMere img {
+  transition: transform 0.2s ease;
+}
+
+.pilOp {
+  transform: rotate(180deg);
+}
+
+/* ===== Bunden ===== */
+.bund {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-16);
+}
+
+.note {
+  color: var(--color-light);
+  font-size: var(--fs-lg);
+}
+
+.knap {
+  height: 56px;
+  padding: var(--gap-16);
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--fs-md);
+  font-weight: var(--fx-medium);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+}
+
+.knap:hover {
+  filter: brightness(1.2);
+}
+
+.spring {
+  align-self: center;
+  color: var(--color-light);
+  font-size: var(--fs-md);
+  text-decoration: underline;
+}
+
+.spring:hover {
+  color: var(--color-text);
+}
+
+.pille:focus-visible,
+.seMere:focus-visible,
+.knap:focus-visible,
+.spring:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .kort {
+    padding: var(--gap-24);
+  }
+
+  .titel {
+    font-size: var(--fs-3xl);
+  }
+
+  .tekst,
+  .note {
+    font-size: var(--fs-md);
+  }
+
+  .piller {
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seMere img {
+    transition: none;
+  }
+}

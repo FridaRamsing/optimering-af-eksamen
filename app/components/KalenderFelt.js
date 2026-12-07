@@ -26,8 +26,9 @@ const UGEDAGE = [
   { kort: "sø", lang: "søndag" },
 ];
 
-// Datofelt med kalender. vaerdi er "2026-11-21" eller "" (ingen dato valgt)
-export default function KalenderFelt({ vaerdi, onChange }) {
+// Datofelt med kalender. vaerdi er "2026-11-21" eller "" (ingen dato valgt).
+// lys = hvidt felt med mørk tekst (introen til eventgeneratoren)
+export default function KalenderFelt({ vaerdi, onChange, lys = false }) {
   const boksRef = useRef(null);
   const knapRef = useRef(null);
   const kalenderRef = useRef(null);
@@ -126,7 +127,9 @@ export default function KalenderFelt({ vaerdi, onChange }) {
         type="button"
         aria-haspopup="dialog"
         aria-expanded={erAaben}
-        className={`${styles.felt} ${erAaben || vaerdi ? styles.aktivtFelt : ""}`}
+        className={`${styles.felt} ${lys ? styles.lys : ""} ${
+          erAaben || vaerdi ? styles.aktivtFelt : ""
+        }`}
         onClick={erAaben ? luk : aabn}
         onKeyDown={erAaben ? vedTastIKalender : undefined}
       >
@@ -135,10 +138,10 @@ export default function KalenderFelt({ vaerdi, onChange }) {
           {vaerdi ? datoTekst(vaerdi) : "Vælg dato"}
         </span>
         <Image
-          src="/assets/icons/pil-ned.svg"
+          src={lys ? "/assets/icons/pil-ned-moerk.svg" : "/assets/icons/pil-ned.svg"}
           alt=""
-          width={24}
-          height={24}
+          width={lys ? 32 : 24}
+          height={lys ? 32 : 24}
           className={`${styles.pil} ${erAaben ? styles.pilOp : ""}`}
         />
       </button>

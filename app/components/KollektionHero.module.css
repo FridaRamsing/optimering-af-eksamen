@@ -1,0 +1,87 @@
+/* position: relative, fordi billedet (fill) og tilbage-knappen placeres inde i heroen */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 560px;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.billede {
+  object-fit: cover;
+}
+
+/* Toning fra Figma: mørk mod venstre (teksten) og mod bunden (glider over i siden) */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(24, 24, 24, 0) 55%, rgb(24, 24, 24) 100%),
+    linear-gradient(
+      90deg,
+      rgba(24, 24, 24, 0.96) 0%,
+      rgba(24, 24, 24, 0.75) 45%,
+      rgba(24, 24, 24, 0.1) 80%,
+      rgba(24, 24, 24, 0) 100%
+    );
+}
+
+/* z-index: teksten ligger over toningen */
+.indhold {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  width: 100%;
+  max-width: 1512px;
+  margin: 0 auto;
+  padding: var(--gap-48);
+}
+
+.streg {
+  width: 48px;
+  height: 5px;
+  background: var(--color-text);
+}
+
+/* clamp: skriften skalerer med skærmen mellem 40px og --fs-5xl */
+.titel {
+  font-size: clamp(40px, 8vw, var(--fs-5xl));
+  font-weight: var(--fx-black);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Den gule farve fra Figma (color/gul) – samme som fokusrammen */
+.undertitel {
+  font-size: var(--fs-2xl);
+  font-weight: var(--fx-semibold);
+  color: var(--color-focus);
+}
+
+.beskrivelse {
+  font-size: var(--fs-lg);
+  color: var(--color-light);
+}
+
+@media (max-width: 600px) {
+  .hero {
+    min-height: 400px;
+  }
+
+  .indhold {
+    padding: var(--gap-16);
+  }
+
+  .undertitel {
+    font-size: var(--fs-xl);
+  }
+
+  .beskrivelse {
+    font-size: var(--fs-md);
+  }
+}

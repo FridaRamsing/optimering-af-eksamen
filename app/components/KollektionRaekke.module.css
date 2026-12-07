@@ -1,0 +1,33 @@
+/* Samme opsætning som rækkerne på forsiden (app/page.module.css) */
+.raekke {
+  display: flex;
+  gap: var(--gap-16);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gap-48);
+  scrollbar-width: none; /* Det afskårne kort viser, at man kan scrolle */
+  list-style: none;
+  /* overflow-x klipper også lodret, så hover-lyset ville blive skåret af.
+     Ekstra padding giver plads, og negativ margin fjerner afstanden igen */
+  padding: var(--gap-24) var(--gap-48);
+  margin-block: calc(var(--gap-24) * -1);
+}
+
+/* Fast størrelse fra Figma: 312 x 200 */
+.raekke > li {
+  flex: 0 0 312px;
+  height: 200px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 600px) {
+  .raekke {
+    padding-inline: var(--gap-16);
+    scroll-padding-inline: var(--gap-16);
+  }
+
+  .raekke > li {
+    flex-basis: 70%; /* Næste kort kan stadig ses i kanten */
+    height: 180px;
+  }
+}
