@@ -144,6 +144,12 @@ function BekraeftelseIndhold() {
       <div className={styles.tekst}>
         <p className={styles.duSkalTil}>Du skal til</p>
         <h1 className={styles.titel}>{event.titel}!!!</h1>
+        {/* Alle billetter tælles med – også dem, der ikke vises i bunken. 1 → "1x billet" */}
+        {billetter.length > 0 && (
+          <p className={styles.antal}>
+            {billetter.length}x {billetter.length === 1 ? "billet" : "billetter"}
+          </p>
+        )}
         <p className={styles.kvittering}>Kvitteringen er sendt til din e-mail.</p>
 
         <div className={styles.knapper}>

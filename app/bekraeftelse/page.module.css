@@ -237,6 +237,13 @@
   line-height: 1.2;
 }
 
+/* "2x billetter" lige under titlen (Figma: Bekræftelse 2) */
+.antal {
+  margin-top: var(--gap-8);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fx-bold);
+}
+
 .kvittering {
   margin-top: var(--gap-40);
   font-size: var(--fs-md);
